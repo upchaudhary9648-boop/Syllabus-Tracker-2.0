@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Syllabus Progress Tracker</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .app-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+
+    .quote-text {
+      font-size: 14px;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--text);
+      flex: 1;
+      line-height: 1.3;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .trial-pill {
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .trial-pill.expired {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { background: #e2e8f0; }
+
+    /* Dropdown Menu */
+    .menu-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(15, 23, 42, 0.12);
+    }
+    .menu-backdrop.open { display: block; }
+
+    .dropdown-menu {
+      display: none;
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      width: 280px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      z-index: 60;
+      padding: 6px 0;
+    }
+    .dropdown-menu.open { display: block; }
+
+    .menu-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .menu-item:active { background: #f1f5f9; }
+    .menu-item.danger { color: var(--danger); }
+    .menu-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .menu-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+    .undo-redo-row {
+      display: flex;
+      gap: 8px;
+      padding: 8px 14px 10px;
+    }
+    .undo-redo-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .undo-redo-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Subject Pills */
+    .pill-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .pill-strip::-webkit-scrollbar { display: none; }
+    .subj-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .subj-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    .exam-tag { color: var(--primary); }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, #4f46e5);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Search & Filter */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); }
+
+    /* Edit Mode Banner */
+    .edit-banner {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .edit-banner.active { display: flex; }
+
+    /* Subject Table */
+    .subj-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .subj-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table.tracker {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 480px;
+    }
+    table.tracker th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.tracker th.col-sr { width: 42px; }
+    table.tracker th.col-ch { text-align: left; }
+    table.tracker th.starred-col {
+      background: #ecfdf5;
+      color: #15803d;
+    }
+    table.tracker td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+      vertical-align: middle;
+      text-align: center;
+    }
+    table.tracker td.col-sr { color: var(--muted); font-weight: 600; }
+    table.tracker td.col-ch { text-align: left; font-weight: 500; }
+    table.tracker td.starred-col { background: #f0fdf4; }
+
+    .chk-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .chk-btn.checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .mini-actions {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mini-btn.del {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    #col-modal { z-index: 95; }
+    #rename-modal { z-index: 110; }
+    #lock-modal { z-index: 120; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .list-item.active-exam {
+      border-color: var(--primary);
+      background: #f5f3ff;
+    }
+    .star-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--text);
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .star-btn.active {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .seg-row {
+      display: flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .sheet-preview-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-y: auto;
+      max-height: 55vh;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    .sheet-preview-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hub-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hub-btn:active { background: #e2e8f0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Header -->
+    <div class="header-card">
+      <div class="quote-text" id="quote-display">Your Maximum someone's minimum</div>
+      <div class="header-actions">
+        <button class="trial-pill" id="trial-pill" onclick="openLockModal(true)">7d left</button>
+        <button class="icon-btn" title="Edit" onclick="openEditHubModal()">✏️</button>
+        <button class="icon-btn" title="Menu" onclick="toggleMenu()">⋮</button>
+      </div>
+    </div>
+
+    <!-- Edit Mode Banner -->
+    <div class="edit-banner" id="edit-banner">
+      <span>✏️ Edit, Reorder & Delete Mode Active</span>
+      <button class="btn btn-primary" style="padding:6px 12px;font-size:12px;" onclick="toggleEditMode(false)">Done Editing</button>
+    </div>
+
+    <!-- Summary & Filters -->
+    <div class="card">
+      <div class="pill-strip" id="subject-pills"></div>
+      <div class="progress-box">
+        <div class="progress-top">
+          <span class="exam-tag" id="active-exam-label">NEET UG (ENGLISH)</span>
+          <span id="progress-label">0 / 0 Completed (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+      <div class="controls-stack">
+        <input type="text" class="input" id="search-input" placeholder="🔍 Search chapter..." oninput="renderTables()" />
+        <select class="select" id="status-filter" onchange="renderTables()">
+          <option value="all">All Status</option>
+          <option value="done">Completed Only</option>
+          <option value="pending">Pending Only</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tables Container -->
+    <div id="tables-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+
+  <!-- Dropdown Menu -->
+  <div class="menu-backdrop" id="menu-backdrop" onclick="closeMenu()"></div>
+  <div class="dropdown-menu" id="dropdown-menu">
+    <button class="menu-item" onclick="closeMenu(); openShareModal();">
+      <span>📄 Share Printed Tracker Sheet</span>
+    </button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" onclick="closeMenu(); openExamModal();">
+      <span>🎓 Switch / Manage Exams</span>
+      <span class="menu-badge" id="menu-exam-badge">NEET</span>
+    </button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" onclick="closeMenu(); openQuoteModal();">
+      <span>✨ Motivational Quote</span>
+    </button>
+    <button class="menu-item" onclick="closeMenu(); openLockModal(true);">
+      <span>⏩ Demo: Simulate 7d Expiry</span>
+    </button>
+    <button class="menu-item danger" onclick="closeMenu(); resetDefaultData();">
+      <span>↺ Reset Default Data</span>
+    </button>
+    <div class="menu-divider"></div>
+    <div class="undo-redo-row">
+      <button class="undo-redo-btn" id="undo-btn" onclick="doUndo()">↶ Undo</button>
+      <button class="undo-redo-btn" id="redo-btn" onclick="doRedo()">↷ Redo</button>
+    </div>
+  </div>
+
+  <!-- Edit Hub Modal -->
+  <div class="modal-overlay" id="edit-hub-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Edit Syllabus</h3>
+        <button class="close-btn" onclick="closeModal('edit-hub-modal')">✕</button>
+      </div>
+      <button class="hub-btn" onclick="closeModal('edit-hub-modal'); openColModal();">📊 Manage Tracking Columns</button>
+      <button class="hub-btn" onclick="closeModal('edit-hub-modal'); openAddSubjectModal();">➕ Add New Subject</button>
+      <button class="hub-btn" onclick="closeModal('edit-hub-modal'); openAddChapterModal();">📝 Add Chapter(s)</button>
+      <button class="hub-btn" onclick="closeModal('edit-hub-modal'); toggleEditMode(true);">✏️ Edit, Reorder & Delete Mode</button>
+    </div>
+  </div>
+
+  <!-- Manage Columns Modal -->
+  <div class="modal-overlay" id="col-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Manage Tracking Columns</h3>
+        <button class="close-btn" onclick="closeModal('col-modal')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">
+        Star one column (black & white) to count chapter completion and display its name in the progress bar.
+      </p>
+      <div id="columns-list"></div>
+      <div style="margin-top:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;">ADD NEW COLUMN</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" class="input" id="new-col-input" placeholder="e.g. Short Notes, Mock Test" />
+          <button class="btn btn-primary" onclick="addColumn()">+ Add</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button class="btn btn-primary" onclick="closeModal('col-modal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Switch / Manage Exams Modal -->
+  <div class="modal-overlay" id="exam-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Switch / Manage Exams</h3>
+        <button class="close-btn" onclick="closeModal('exam-modal')">✕</button>
+      </div>
+      <div class="tab-row">
+        <button class="subj-pill active" id="exam-tab-all" onclick="setExamTab('all')">All</button>
+        <button class="subj-pill" id="exam-tab-en" onclick="setExamTab('en')">English</button>
+        <button class="subj-pill" id="exam-tab-hi" onclick="setExamTab('hi')">हिन्दी</button>
+      </div>
+      <div id="exam-list"></div>
+
+      <!-- Add New Exam (kept at the bottom) -->
+      <div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:14px;background:#f8fafc;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;">ADD NEW EXAM</div>
+        <input type="text" class="input" id="new-exam-name" placeholder="e.g. IAT 2027, Custom Exam" style="margin-bottom:8px;" />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="seg-row">
+            <button class="seg-btn active" id="new-exam-lang-en" onclick="setNewExamLang('en')">English</button>
+            <button class="seg-btn" id="new-exam-lang-hi" onclick="setNewExamLang('hi')">हिन्दी</button>
+          </div>
+          <button class="btn btn-primary" onclick="addNewExam()">+ Add Exam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Subject Modal -->
+  <div class="modal-overlay" id="add-subj-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Add New Subject</h3>
+        <button class="close-btn" onclick="closeModal('add-subj-modal')">✕</button>
+      </div>
+      <input type="text" class="input" id="new-subj-input" placeholder="Enter subject name(s), comma-separated" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn btn-outline" onclick="closeModal('add-subj-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addSubject()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Chapter(s) Modal -->
+  <div class="modal-overlay" id="add-ch-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Add Chapter(s)</h3>
+        <button class="close-btn" onclick="closeModal('add-ch-modal')">✕</button>
+      </div>
+      <select class="select" id="add-ch-subj" style="margin-bottom:8px;"></select>
+      <textarea class="input" id="new-ch-input" rows="5" placeholder="Enter one chapter per line..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn btn-outline" onclick="closeModal('add-ch-modal')">Done</button>
+        <button class="btn btn-primary" onclick="addChapters()">Add Chapter(s)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Printed Tracker Sheet Modal -->
+  <div class="modal-overlay" id="share-modal">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Share Printed Tracker Sheet</h3>
+        <button class="close-btn" onclick="closeModal('share-modal')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">Clean paper checklist with empty square boxes (□)</p>
+      <div class="sheet-preview-box" id="sheet-preview"></div>
+      <p style="font-size:12px;color:var(--muted);text-align:center;margin:0 0 10px;">
+        Tip: Tap Share Image or download the PNG to print or share directly.
+      </p>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="downloadSheetPNG()">Download PNG</button>
+        <button class="btn btn-success" style="flex:1;" onclick="shareSheetPNG()">Share Image</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motivational Quote Modal -->
+  <div class="modal-overlay" id="quote-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Motivational Quote</h3>
+        <button class="close-btn" onclick="closeModal('quote-modal')">✕</button>
+      </div>
+      <input type="text" class="input" id="quote-input" placeholder="Enter your quote..." />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn btn-outline" onclick="closeModal('quote-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveQuote()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Modal -->
+  <div class="modal-overlay" id="rename-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="rename-title">Rename</h3>
+        <button class="close-btn" onclick="closeModal('rename-modal')">✕</button>
+      </div>
+      <input type="text" class="input" id="rename-input" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn btn-outline" onclick="closeModal('rename-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmRename()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trial / Lock Modal -->
+  <div class="modal-overlay" id="lock-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Trial Expired</h3>
+        <button class="close-btn" id="lock-close-btn" onclick="closeModal('lock-modal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">
+        Enter your unlock password to activate permanent access.
+      </p>
+      <input type="password" class="input" id="unlock-pass-input" placeholder="Enter unlock password" />
+      <div id="unlock-err" style="font-size:12px;color:var(--danger);margin-top:6px;display:none;">Incorrect password.</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button class="btn btn-primary" onclick="verifyUnlock()">Unlock Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'syllabus_tracker_fixed_v16';
+    const UNLOCK_PASS = 'U10101231l';
+    const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
+    const DEFAULT_COLUMNS = ['Completed', 'Pyqs', 'Revision 1', 'Revision 2'];
+
+    const BUILTIN_EXAMS = [
+      {
+        id: 'upsssc_pet_en', name: 'UPSSSC PET (English)', lang: 'en',
+        subjects: [
+          { name: 'Indian History & National Movement', chapters: ['Indus Valley & Vedic Civilization', 'Buddhism, Jainism & Mauryas', 'Gupta, Harshavardhana & Sultanate', 'Mughal Empire & Marathas', 'British Raj & 1857 Revolt', 'Indian National Movement'] },
+          { name: 'Geography & Economy', chapters: ['Rivers, Mountains & Climate', 'Demographics & Time Zones', 'Five-Year Plans & Planning Commission', 'Green, White & Industrial Reforms', 'GST & Banking Reforms'] },
+          { name: 'Indian Constitution & Science', chapters: ['Salient Features & Fundamental Rights', 'DPSP & Parliamentary System', 'Judiciary & Panchayati Raj', 'Elementary Physics, Chemistry & Biology'] },
+          { name: 'Elementary Arithmetic & Reasoning', chapters: ['Whole Numbers, Fractions & Decimals', 'Percentage & Averages', 'Square Roots & Exponents', 'Order, Ranking & Blood Relations', 'Calendar, Clock & Coding-Decoding'] },
+          { name: 'Hindi, English & Current Affairs', chapters: ['General Hindi Grammar & Unseen Passage', 'English Grammar & Comprehension', 'Current Affairs & General Awareness', 'Graph & Table Interpretation'] }
+        ]
+      },
+      {
+        id: 'up_police_en', name: 'UP Police Constable (English)', lang: 'en',
+        subjects: [
+          { name: 'General Knowledge', chapters: ['Indian History & Culture', 'Indian Polity & Constitution', 'Indian Economy & Geography', 'UP Special GK & Current Affairs', 'Science & Environment'] },
+          { name: 'General Hindi', chapters: ['Varnamala & Sandhi', 'Samas, Upsarg & Pratyay', 'Tatsam-Tadbhav, Paryayvachi & Vilom', 'Muhavare, Alankar & Ras', 'Unseen Passage'] },
+          { name: 'Numerical & Mental Ability', chapters: ['Number System, HCF & LCM', 'Percentage, Profit & Loss', 'Simple & Compound Interest', 'Ratio, Time, Work & Distance', 'Mensuration & Tables'] },
+          { name: 'Mental Aptitude & Reasoning', chapters: ['Analogy & Classification', 'Coding-Decoding & Series', 'Blood Relations & Direction Sense', 'Syllogism & Venn Diagrams'] }
+        ]
+      },
+      {
+        id: 'neet_en', name: 'NEET UG (English)', lang: 'en',
+        subjects: [
+          { name: 'Physics', chapters: ['Basic Maths and Calculus', 'Vectors', 'Units and Measurements', 'Motion in a Straight Line', 'Motion in Plane', "Newton's Laws of Motion", 'Work, Energy and Power', 'Centre of Mass and System of Particles', 'Rotational Motion', 'Gravitation', 'Mechanical Properties of Solids', 'Mechanical Properties of Fluids', 'Thermal Properties of Matter', 'Kinetic Theory of Gases', 'Thermodynamics', 'Oscillations', 'Waves', 'Electric Charges and Fields', 'Electrostatic Potential and Capacitance', 'Current Electricity', 'Moving Charges and Magnetism', 'Magnetism and Matter', 'Electromagnetic Induction', 'Alternating Current', 'Electromagnetic Waves', 'Ray Optics and Optical Instruments', 'Wave Optics', 'Dual Nature of Radiation and Matter', 'Atoms', 'Nuclei', 'Semiconductor Electronics'] },
+          { name: 'Physical Chemistry', chapters: ['Some Basic Concepts of Chemistry', 'Structure of Atom', 'Thermodynamics and Thermochemistry', 'Chemical Equilibrium', 'Ionic Equilibrium', 'Redox Reactions', 'Solutions', 'Electrochemistry', 'Chemical Kinetics'] },
+          { name: 'Organic Chemistry', chapters: ['IUPAC & GOC', 'Isomerism', 'Hydrocarbons', 'Haloalkanes and Haloarenes', 'Alcohols, Phenols and Ethers', 'Aldehydes, Ketones and Carboxylic Acids', 'Amines', 'Biomolecules'] },
+          { name: 'Inorganic Chemistry', chapters: ['Classification of Elements and Periodicity', 'Chemical Bonding', 'p-Block Elements', 'd and f-Block Elements', 'Coordination Compounds'] },
+          { name: 'Botany', chapters: ['The Living World', 'Biological Classification', 'Plant Kingdom', 'Morphology of Flowering Plants', 'Anatomy of Flowering Plants', 'Cell: The Unit of Life', 'Cell Cycle and Cell Division', 'Photosynthesis in Higher Plants', 'Respiration in Plants', 'Plant Growth and Development', 'Sexual Reproduction in Flowering Plants', 'Principles of Inheritance and Variation', 'Molecular Basis of Inheritance', 'Microbes in Human Welfare', 'Organisms and Populations', 'Ecosystem', 'Biodiversity and Conservation'] },
+          { name: 'Zoology', chapters: ['Animal Kingdom', 'Structural Organisation in Animals', 'Biomolecules', 'Breathing and Exchange of Gases', 'Body Fluids and Circulation', 'Excretory Products and Elimination', 'Locomotion and Movement', 'Neural Control and Coordination', 'Chemical Coordination and Integration', 'Human Reproduction', 'Reproductive Health', 'Evolution', 'Human Health and Disease', 'Biotechnology: Principles and Processes', 'Biotechnology and Its Applications'] }
+        ]
+      },
+      {
+        id: 'ssc_gd_en', name: 'SSC GD Constable (English)', lang: 'en',
+        subjects: [
+          { name: 'General Intelligence & Reasoning', chapters: ['Analogies & Similarities', 'Spatial Visualization', 'Coding & Decoding', 'Non-Verbal Series', 'Blood Relations & Direction'] },
+          { name: 'General Knowledge & Awareness', chapters: ['History, Culture & Geography', 'Economic Scene & Polity', 'Sports & Current Affairs', 'Scientific Research'] },
+          { name: 'Elementary Mathematics', chapters: ['Number Systems & Decimals', 'Percentages & Ratio', 'Averages & Interest', 'Profit, Loss & Discount', 'Mensuration, Time & Distance'] },
+          { name: 'English / Hindi Language', chapters: ['Error Spotting & Fill in the Blanks', 'Synonyms, Antonyms & Idioms', 'One Word Substitution', 'Reading Comprehension'] }
+        ]
+      },
+      {
+        id: 'ssc_cgl_en', name: 'SSC CGL (English)', lang: 'en',
+        subjects: [
+          { name: 'Quantitative Aptitude', chapters: ['Number System & HCF/LCM', 'Percentage, Ratio & Proportion', 'Average, Profit, Loss & Discount', 'Simple & Compound Interest', 'Time, Work, Speed & Distance', 'Algebra & Surds', 'Geometry', 'Trigonometry', 'Mensuration', 'Coordinate Geometry', 'Data Interpretation'] },
+          { name: 'General Intelligence & Reasoning', chapters: ['Analogy & Classification', 'Number & Alphabet Series', 'Coding-Decoding', 'Blood Relations & Direction Sense', 'Syllogism & Venn Diagrams', 'Seating Arrangement & Ranking', 'Non-Verbal Reasoning'] },
+          { name: 'English Comprehension', chapters: ['Reading Comprehension', 'Cloze Test', 'Error Spotting', 'Sentence Improvement', 'Active/Passive & Direct/Indirect', 'Synonyms, Antonyms & Idioms', 'One Word Substitution & Para Jumbles'] },
+          { name: 'General Awareness', chapters: ['Indian History', 'Geography', 'Indian Polity', 'Indian Economy', 'Physics, Chemistry & Biology', 'Static GK & Current Affairs'] },
+          { name: 'Computer Knowledge (Tier-II)', chapters: ['Computer Basics & Organization', 'Software, OS & MS Office', 'Working with Internet & E-mails', 'Basics of Networking & Cyber Security'] }
+        ]
+      },
+      {
+        id: 'cuet_en', name: 'CUET UG (English)', lang: 'en',
+        subjects: [
+          { name: 'English Language', chapters: ['Reading Comprehension', 'Verbal Ability', 'Rearranging the Parts', 'Choosing the Correct Word', 'Synonyms & Antonyms', 'Vocabulary'] },
+          { name: 'General Test', chapters: ['General Knowledge & Current Affairs', 'General Mental Ability', 'Numerical Ability', 'Quantitative Reasoning', 'Logical & Analytical Reasoning'] },
+          { name: 'Physics', chapters: ['Electrostatics', 'Current Electricity', 'Magnetic Effects & Magnetism', 'EMI & AC', 'Optics', 'Dual Nature, Atoms & Nuclei', 'Electronic Devices'] },
+          { name: 'Chemistry', chapters: ['Solutions & Electrochemistry', 'Chemical Kinetics', 'd & f-Block and Coordination', 'Organic Halides, Alcohols & Carbonyls', 'Amines & Biomolecules'] },
+          { name: 'Biology', chapters: ['Reproduction', 'Genetics & Evolution', 'Biology & Human Welfare', 'Biotechnology', 'Ecology & Environment'] }
+        ]
+      },
+      {
+        id: 'jee_en', name: 'JEE Main (English)', lang: 'en',
+        subjects: [
+          { name: 'Physics', chapters: ['Physics and Measurement', 'Kinematics', 'Laws of Motion', 'Work, Energy and Power', 'Rotational Motion', 'Gravitation', 'Properties of Solids and Liquids', 'Thermodynamics', 'Kinetic Theory of Gases', 'Oscillations and Waves', 'Electrostatics', 'Current Electricity', 'Magnetic Effects & Magnetism', 'EMI & AC', 'Electromagnetic Waves', 'Optics', 'Dual Nature of Matter', 'Atoms and Nuclei', 'Electronic Devices'] },
+          { name: 'Chemistry', chapters: ['Some Basic Concepts', 'Atomic Structure', 'Chemical Bonding', 'Chemical Thermodynamics', 'Solutions', 'Equilibrium', 'Redox & Electrochemistry', 'Chemical Kinetics', 'Periodicity', 'p, d & f-Block Elements', 'Coordination Compounds', 'General Organic Chemistry', 'Hydrocarbons', 'Halides, Alcohols & Phenols', 'Aldehydes, Ketones & Carboxylic Acids', 'Amines & Biomolecules'] },
+          { name: 'Mathematics', chapters: ['Sets, Relations & Functions', 'Complex Numbers & Quadratic', 'Matrices & Determinants', 'Permutations & Combinations', 'Binomial Theorem', 'Sequence & Series', 'Limits, Continuity & Differentiability', 'Integral Calculus', 'Differential Equations', 'Coordinate Geometry', '3D Geometry & Vectors', 'Statistics & Probability', 'Trigonometry'] }
+        ]
+      },
+      {
+        id: 'uptet_en', name: 'UPTET (English)', lang: 'en',
+        subjects: [
+          { name: 'Child Development & Pedagogy', chapters: ['Concept of Child Development', 'Learning Theories (Thorndike, Pavlov, Skinner)', 'Intelligence & Personality Theories', 'Inclusive Education & Special Needs'] },
+          { name: 'Language I (Hindi)', chapters: ['Varnamala, Sandhi & Samas', 'Grammar & Parts of Speech', 'Literature, Authors & Awards', 'Unseen Passage'] },
+          { name: 'Language II (English)', chapters: ['Parts of Speech & Tenses', 'Active/Passive & Narration', 'Idioms, Phrases & Vocabulary', 'Unseen Passage'] },
+          { name: 'Mathematics', chapters: ['Number System, LCM & HCF', 'Fractions, Decimals & Percentage', 'Profit-Loss & Interest', 'Geometry & Mensuration'] },
+          { name: 'Environmental Studies (EVS)', chapters: ['Family, Food & Shelter', 'Water, Air & Ecosystem', 'Indian Constitution & UP Geography'] }
+        ]
+      },
+      {
+        id: 'ctet_en', name: 'CTET (English)', lang: 'en',
+        subjects: [
+          { name: 'Child Development & Pedagogy', chapters: ['Piaget, Kohlberg & Vygotsky', 'Child-Centred & Progressive Education', 'Assessment & Evaluation', 'Inclusive Education Pedagogy'] },
+          { name: 'Language I & II Pedagogy', chapters: ['Language Acquisition & Learning', 'Listening, Speaking, Reading & Writing', 'Teaching Learning Materials & Remedies', 'Comprehension Passages'] },
+          { name: 'Mathematics & Pedagogy', chapters: ['Numbers, Shapes & Spatial Understanding', 'Measurement, Time & Data Handling', 'Nature of Math & Diagnostic Testing'] },
+          { name: 'EVS & Pedagogy', chapters: ['Family, Friends, Food & Water', 'Travel & Things We Make and Do', 'EVS Pedagogy & NCF Guidelines'] }
+        ]
+      },
+      {
+        id: 'uppsc_en', name: 'UPPSC PCS (English)', lang: 'en',
+        subjects: [
+          { name: 'History & Art Culture', chapters: ['Ancient & Medieval India', 'Modern Indian History & National Movement', 'UP History & Heritage'] },
+          { name: 'Geography & Environment', chapters: ['Indian & World Geography', 'Ecology, Biodiversity & Climate Change', 'UP Geography'] },
+          { name: 'Indian Polity & Economy', chapters: ['Constitution, Parliament & Judiciary', 'Panchayati Raj & Public Policy', 'Economic Development & Social Schemes'] },
+          { name: 'Science & Current Affairs', chapters: ['General Science & Technology', 'National & International Current Affairs'] },
+          { name: 'CSAT (Paper II)', chapters: ['Comprehension & Interpersonal Skills', 'Logical Reasoning & Quantitative Aptitude'] }
+        ]
+      },
+      {
+        id: 'ro_aro_en', name: 'UP RO/ARO (English)', lang: 'en',
+        subjects: [
+          { name: 'General Studies', chapters: ['Indian History & National Movement', 'Geography & Population/Urbanization', 'Polity, Economy & Culture', 'General Science & Agriculture', 'UP Special & Current Affairs'] },
+          { name: 'General Hindi (Pre)', chapters: ['Vilom (Antonyms)', 'Vakya evam Vartani Shuddhi', 'Anek Shabdon ke Liye Ek Shabd', 'Tatsam evam Tadbhav', 'Visheshya evam Visheshan', 'Paryayvachi (Synonyms)'] }
+        ]
+      },
+      {
+        id: 'banking_en', name: 'Banking (IBPS / SBI) (English)', lang: 'en',
+        subjects: [
+          { name: 'Quantitative Aptitude', chapters: ['Simplification & Approximation', 'Number Series & Quadratic Equations', 'Data Interpretation', 'Arithmetic (SI/CI, P&L, Ratio, T&W)'] },
+          { name: 'Reasoning Ability', chapters: ['Puzzles & Seating Arrangement', 'Syllogism & Inequality', 'Coding-Decoding & Blood Relations', 'Alphanumeric Series & Direction'] },
+          { name: 'English Language', chapters: ['Reading Comprehension', 'Cloze Test & Para Jumbles', 'Error Detection & Phrase Replacement'] },
+          { name: 'General & Banking Awareness', chapters: ['RBI Policies & Banking Terms', 'Financial & Current Affairs', 'Computer Aptitude'] }
+        ]
+      },
+      {
+        id: 'upsc_en', name: 'UPSC CSE (English)', lang: 'en',
+        subjects: [
+          { name: 'History & Art Culture', chapters: ['Ancient & Medieval India', 'Modern History (1757–1947)', 'Indian Art, Architecture & Culture'] },
+          { name: 'Geography & Environment', chapters: ['Physical & Indian Geography', 'World Geography', 'Ecology, Biodiversity & Climate Change'] },
+          { name: 'Polity, Economy & S&T', chapters: ['Indian Constitution & Governance', 'Indian Economy & Budget', 'Science, Tech & Current Affairs'] },
+          { name: 'CSAT (Paper II)', chapters: ['Reading Comprehension', 'Basic Numeracy & Data Interpretation', 'Logical Reasoning'] }
+        ]
+      },
+      {
+        id: 'nda_en', name: 'NDA (UPSC) (English)', lang: 'en',
+        subjects: [
+          { name: 'Mathematics', chapters: ['Algebra & Matrices', 'Trigonometry', 'Analytical Geometry (2D & 3D)', 'Differential & Integral Calculus', 'Vector Algebra', 'Statistics & Probability'] },
+          { name: 'GAT - English', chapters: ['Grammar & Usage', 'Vocabulary & Synonyms/Antonyms', 'Comprehension & Cohesion'] },
+          { name: 'GAT - General Knowledge', chapters: ['Physics', 'Chemistry', 'General Science', 'History & Freedom Movement', 'Geography & Current Events'] }
+        ]
+      },
+      {
+        id: 'cat_en', name: 'CAT (IIM) (English)', lang: 'en',
+        subjects: [
+          { name: 'VARC', chapters: ['Reading Comprehension Passages', 'Para Jumbles & Odd Sentence Out', 'Para Summary & Completion'] },
+          { name: 'DILR', chapters: ['Tables, Bar & Pie Charts', 'Caselets & Logical Data', 'Seating & Scheduling Puzzles', 'Venn Diagrams & Games'] },
+          { name: 'Quantitative Aptitude', chapters: ['Arithmetic', 'Algebra', 'Geometry & Mensuration', 'Number System', 'Modern Math (P&C, Probability)'] }
+        ]
+      },
+      // Hindi Versions
+      {
+        id: 'upsssc_pet_hi', name: 'UPSSSC PET (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'भारतीय इतिहास एवं राष्ट्रीय आंदोलन', chapters: ['सिंधु घाटी व वैदिक सभ्यता', 'बौद्ध, जैन व मौर्य वंश', 'गुप्त, हर्षवर्धन व सल्तनत', 'मुगल साम्राज्य व मराठा', 'ब्रिटिश राज व 1857 की क्रांति', 'भारतीय राष्ट्रीय आंदोलन'] },
+          { name: 'भूगोल एवं अर्थव्यवस्था', chapters: ['नदियाँ, पर्वत एवं जलवायु', 'जनसांख्यिकी एवं टाइम जोन', 'पंचवर्षीय योजनाएँ', 'हरित व श्वेत क्रांति', 'GST व बैंकिंग सुधार'] },
+          { name: 'संविधान एवं सामान्य विज्ञान', chapters: ['मौलिक अधिकार एवं कर्तव्य', 'संसदीय प्रणाली व न्यायपालिका', 'पंचायती राज', 'प्रारंभिक भौतिकी, रसायन व जीव विज्ञान'] },
+          { name: 'गणित, तर्कशक्ति एवं भाषा', chapters: ['प्रतिशत, औसत व वर्गमूल', 'कैलेंडर, घड़ी व कोडिंग', 'सामान्य हिन्दी व गद्यांश', 'ग्राफ एवं तालिका विश्लेषण'] }
+        ]
+      },
+      {
+        id: 'up_police_hi', name: 'यूपी पुलिस कांस्टेबल (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'सामान्य ज्ञान', chapters: ['भारत का इतिहास व संस्कृति', 'भारतीय संविधान', 'भूगोल व अर्थव्यवस्था', 'यूपी स्पेशल व समसामयिकी'] },
+          { name: 'सामान्य हिन्दी', chapters: ['वर्णमाला व संधि', 'समास, उपसर्ग व प्रत्यय', 'तत्सम-तद्भव, पर्यायवाची व विलोम', 'मुहावरे, अलंकार व रस'] },
+          { name: 'संख्यात्मक एवं मानसिक योग्यता', chapters: ['संख्या पद्धति, LCM/HCF', 'प्रतिशत, लाभ-हानि व ब्याज', 'अनुपात, समय व कार्य', 'कोडिंग, श्रृंखला व दिशा ज्ञान'] }
+        ]
+      },
+      {
+        id: 'neet_hi', name: 'नीट यूजी (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'भौतिक विज्ञान', chapters: ['मात्रक और मापन', 'सरल रेखा में गति', 'समतल में गति', 'गति के नियम', 'कार्य, ऊर्जा और शक्ति', 'घूर्णी गति', 'गुरुत्वाकर्षण', 'ऊष्मागतिकी', 'दोलन और तरंगें', 'स्थिरवैद्युतिकी', 'विद्युत धारा', 'चुंबकत्व', 'प्रकाशिकी', 'अर्धचालक इलेक्ट्रॉनिकी'] },
+          { name: 'रसायन विज्ञान', chapters: ['रसायन की मूल अवधारणाएँ', 'परमाणु की संरचना', 'रासायनिक आबंधन', 'ऊष्मागतिकी', 'साम्यावस्था', 'विलयन व वैद्युत रसायन', 'रासायनिक बलगतिकी', 'सामान्य कार्बनिक रसायन', 'हाइड्रोकार्बन', 'जैव अणु'] },
+          { name: 'जीव विज्ञान', chapters: ['जीव जगत व वर्गीकरण', 'पादप एवं प्राणी जगत', 'कोशिका एवं कोशिका विभाजन', 'प्रकाश संश्लेषण व श्वसन', 'मानव कार्यिकी', 'आनुवंशिकी एवं विकास', 'जैव प्रौद्योगिकी', 'पारिस्थितिकी'] }
+        ]
+      },
+      {
+        id: 'ssc_gd_hi', name: 'एसएससी जीडी कांस्टेबल (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'तर्कशक्ति', chapters: ['सादृश्यता एवं वर्गीकरण', 'कोडिंग-डिकोडिंग', 'श्रृंखला एवं रक्त संबंध'] },
+          { name: 'सामान्य ज्ञान', chapters: ['इतिहास, भूगोल व संविधान', 'खेल एवं समसामयिकी'] },
+          { name: 'प्रारंभिक गणित', chapters: ['संख्या पद्धति व प्रतिशत', 'लाभ-हानि, ब्याज व क्षेत्रमिति'] },
+          { name: 'हिन्दी भाषा', chapters: ['विलोम, पर्यायवाची व मुहावरे', 'गद्यांश एवं रिक्त स्थान'] }
+        ]
+      },
+      {
+        id: 'ssc_cgl_hi', name: 'एसएससी सीजीएल (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'गणित (अंकगणित + एडवांस)', chapters: ['संख्या पद्धति व प्रतिशत', 'लाभ-हानि व ब्याज', 'बीजगणित व ज्यामिति', 'त्रिकोणमिति व क्षेत्रमिति', 'डेटा व्याख्या'] },
+          { name: 'तर्कशक्ति', chapters: ['सादृश्यता व कोडिंग', 'न्याय निगमन व वेन आरेख', 'बैठक व्यवस्था'] },
+          { name: 'अंग्रेजी एवं कंप्यूटर', chapters: ['गद्यांश व व्याकरण', 'कंप्यूटर मूल बातें व नेटवर्किंग'] },
+          { name: 'सामान्य जागरूकता', chapters: ['इतिहास, भूगोल, संविधान व विज्ञान'] }
+        ]
+      },
+      {
+        id: 'cuet_hi', name: 'सीयूईटी यूजी (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'भाषा (हिन्दी / अंग्रेजी)', chapters: ['पठन बोध एवं व्याकरण', 'शब्दावली व वाक्य सुधार'] },
+          { name: 'सामान्य परीक्षा (GT)', chapters: ['समसामयिकी', 'संख्यात्मक एवं तार्किक योग्यता'] },
+          { name: 'डोमेन विषय', chapters: ['भौतिकी', 'रसायन विज्ञान', 'जीव विज्ञान / गणित'] }
+        ]
+      },
+      {
+        id: 'jee_hi', name: 'जेईई मेन (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'भौतिक विज्ञान', chapters: ['यांत्रिकी व ऊष्मागतिकी', 'स्थिरवैद्युतिकी व धारा विद्युत', 'चुंबकत्व व प्रकाशिकी', 'आधुनिक भौतिकी'] },
+          { name: 'रसायन विज्ञान', chapters: ['भौतिक रसायन', 'अकार्बनिक रसायन', 'कार्बनिक रसायन'] },
+          { name: 'गणित', chapters: ['बीजगणित व आव्यूह', 'कलन (Calculus)', 'निर्देशांक ज्यामिति', 'सदिश व प्रायिकता'] }
+        ]
+      },
+      {
+        id: 'uptet_hi', name: 'यूपीटेट (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'बाल विकास एवं शिक्षण विधि', chapters: ['बाल विकास के सिद्धांत', 'अधिगम सिद्धांत', 'समावेशी शिक्षा'] },
+          { name: 'हिन्दी व द्वितीय भाषा', chapters: ['व्याकरण व साहित्य', 'अपठित गद्यांश'] },
+          { name: 'गणित व पर्यावरण', chapters: ['संख्या पद्धति व ज्यामिति', 'पर्यावरण व संविधान'] }
+        ]
+      },
+      {
+        id: 'ctet_hi', name: 'सीटेट (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'बाल विकास एवं शिक्षाशास्त्र', chapters: ['पियाजे, कोहलबर्ग व वायगोत्स्की', 'बाल-केंद्रित शिक्षा', 'मूल्यांकन व समावेशी शिक्षा'] },
+          { name: 'भाषा शिक्षाशास्त्र', chapters: ['भाषा अर्जन व अधिगम', 'पठन-लेखन कौशल'] },
+          { name: 'गणित व ईवीएस शिक्षाशास्त्र', chapters: ['एनसीएफ दिशानिर्देश', 'पर्यावरण विषय-वस्तु व शिक्षण'] }
+        ]
+      },
+      {
+        id: 'uppsc_hi', name: 'यूपीपीएससी पीसीएस (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'इतिहास एवं संस्कृति', chapters: ['प्राचीन, मध्यकालीन व आधुनिक भारत', 'यूपी इतिहास'] },
+          { name: 'भूगोल एवं पर्यावरण', chapters: ['भारत व विश्व का भूगोल', 'पारिस्थितिकी व जलवायु'] },
+          { name: 'राजव्यवस्था व अर्थव्यवस्था', chapters: ['संविधान व शासन', 'बजट व योजनाएँ'] },
+          { name: 'सीसैट (पेपर II)', chapters: ['बोधगम्यता', 'तार्किक एवं संख्यात्मक योग्यता'] }
+        ]
+      },
+      {
+        id: 'ro_aro_hi', name: 'यूपी आरओ/एआरओ (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'सामान्य अध्ययन', chapters: ['इतिहास, भूगोल व संविधान', 'विज्ञान व यूपी स्पेशल'] },
+          { name: 'सामान्य हिन्दी', chapters: ['विलोम व पर्यायवाची', 'तत्सम-तद्भव व वाक्य शुद्धि', 'विशेष्य-विशेषण'] }
+        ]
+      },
+      {
+        id: 'banking_hi', name: 'बैंकिंग (IBPS / SBI) (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'संख्यात्मक अभिरुचि', chapters: ['सरलीकरण व संख्या श्रृंखला', 'डेटा व्याख्या व अंकगणित'] },
+          { name: 'तर्कशक्ति एवं जागरूकता', chapters: ['पहेलियाँ व बैठक व्यवस्था', 'बैंकिंग व वित्तीय जागरूकता'] }
+        ]
+      },
+      {
+        id: 'upsc_hi', name: 'यूपीएससी सीएसई (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'सामान्य अध्ययन', chapters: ['इतिहास एवं कला संस्कृति', 'भूगोल एवं पर्यावरण', 'राजव्यवस्था व अर्थव्यवस्था', 'विज्ञान एवं समसामयिकी'] },
+          { name: 'सीसैट (पेपर II)', chapters: ['पठन बोध', 'तार्किक एवं संख्यात्मक योग्यता'] }
+        ]
+      },
+      {
+        id: 'nda_hi', name: 'एनडीए (UPSC) (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'गणित', chapters: ['बीजगणित व त्रिकोणमिति', 'ज्यामिति व कलन', 'सदिश व प्रायिकता'] },
+          { name: 'सामान्य योग्यता परीक्षा (GAT)', chapters: ['अंग्रेजी', 'भौतिकी, रसायन व सामान्य विज्ञान', 'इतिहास, भूगोल व समसामयिकी'] }
+        ]
+      },
+      {
+        id: 'cat_hi', name: 'कैट (IIM) (हिन्दी)', lang: 'hi',
+        subjects: [
+          { name: 'VARC', chapters: ['पठन बोध (RC)', 'पैरा जंबल्स व सारांश'] },
+          { name: 'DILR', chapters: ['डेटा व्याख्या', 'तार्किक पहेलियाँ'] },
+          { name: 'गणित (QA)', chapters: ['अंकगणित व बीजगणित', 'ज्यामिति व संख्या पद्धति'] }
+        ]
+      }
+    ];
+
+    let state = null;
+    let undoStack = [];
+    let redoStack = [];
+    let selectedSubjectIdx = -1; // -1 = All
+    let editMode = false;
+    let examTab = 'all';
+    let newExamLang = 'en';
+    let renameCtx = null;
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function createDefaultState() {
+      return {
+        exams: clone(BUILTIN_EXAMS),
+        activeExamId: 'neet_en',
+        columns: [...DEFAULT_COLUMNS],
+        starredCol: 0,
+        checks: {}, // { examId: { subjIdx: { chIdx: { colIdx: true } } } }
+        quote: "Your Maximum someone's minimum",
+        trialStart: Date.now(),
+        unlocked: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = JSON.parse(raw);
+          if (!state.exams || !state.exams.length) state = createDefaultState();
+          if (!state.columns || !state.columns.length) state.columns = [...DEFAULT_COLUMNS];
+          if (typeof state.starredCol !== 'number') state.starredCol = 0;
+          if (!state.checks) state.checks = {};
+          if (!state.trialStart) state.trialStart = Date.now();
+          return;
+        }
+      } catch (e) {}
+      state = createDefaultState();
+      saveState(false);
+    }
+
+    function pushHistory() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack = [];
+      updateUndoRedoButtons();
+    }
+
+    function saveState(recordUndo = false) {
+      if (recordUndo) pushHistory();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateUndoRedoButtons();
+    }
+
+    function doUndo() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(state));
+      state = JSON.parse(undoStack.pop());
+      saveState(false);
+      renderAll();
+      toast('Undone');
+    }
+
+    function doRedo() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(state));
+      state = JSON.parse(redoStack.pop());
+      saveState(false);
+      renderAll();
+      toast('Redone');
+    }
+
+    function updateUndoRedoButtons() {
+      const u = document.getElementById('undo-btn');
+      const r = document.getElementById('redo-btn');
+      if (u) u.disabled = undoStack.length === 0;
+      if (r) r.disabled = redoStack.length === 0;
+    }
+
+    function getActiveExam() {
+      let ex = state.exams.find(e => e.id === state.activeExamId);
+      if (!ex) { ex = state.exams[0]; state.activeExamId = ex.id; }
+      return ex;
+    }
+
+    function isChecked(examId, sIdx, cIdx, colIdx) {
+      return !!(state.checks[examId] && state.checks[examId][sIdx] && state.checks[examId][sIdx][cIdx] && state.checks[examId][sIdx][cIdx][colIdx]);
+    }
+
+    function toggleCheck(sIdx, cIdx, colIdx) {
+      pushHistory();
+      const eid = state.activeExamId;
+      if (!state.checks[eid]) state.checks[eid] = {};
+      if (!state.checks[eid][sIdx]) state.checks[eid][sIdx] = {};
+      if (!state.checks[eid][sIdx][cIdx]) state.checks[eid][sIdx][cIdx] = {};
+      state.checks[eid][sIdx][cIdx][colIdx] = !state.checks[eid][sIdx][cIdx][colIdx];
+      saveState(false);
+      renderAll();
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* Trial Logic */
+    function isReallyExpired() {
+      if (state.unlocked) return false;
+      return (Date.now() - state.trialStart) >= TRIAL_MS;
+    }
+
+    function checkTrial() {
+      const pill = document.getElementById('trial-pill');
+      if (state.unlocked) {
+        pill.style.display = 'none';
+        pill.textContent = '';
+        return;
+      }
+      pill.style.display = 'inline-block';
+      const leftMs = TRIAL_MS - (Date.now() - state.trialStart);
+      if (leftMs <= 0) {
+        pill.textContent = 'Expired';
+        pill.classList.add('expired');
+        openLockModal(false);
+      } else {
+        const days = Math.max(1, Math.ceil(leftMs / (24 * 60 * 60 * 1000)));
+        pill.textContent = days + 'd left';
+        pill.classList.remove('expired');
+      }
+    }
+
+    function openLockModal(isDemo) {
+      document.getElementById('unlock-pass-input').value = '';
+      document.getElementById('unlock-err').style.display = 'none';
+      const closeBtn = document.getElementById('lock-close-btn');
+      closeBtn.style.display = (isDemo && !isReallyExpired()) ? 'inline-block' : 'none';
+      document.getElementById('lock-modal').classList.add('open');
+    }
+
+    function verifyUnlock() {
+      const val = document.getElementById('unlock-pass-input').value.trim();
+      if (val === UNLOCK_PASS) {
+        pushHistory();
+        state.unlocked = true;
+        saveState(false);
+        closeModal('lock-modal');
+        checkTrial();
+        toast('Unlocked permanently!');
+      } else {
+        document.getElementById('unlock-err').style.display = 'block';
+      }
+    }
+
+    /* Menu & Modals */
+    function toggleMenu() {
+      const m = document.getElementById('dropdown-menu');
+      const b = document.getElementById('menu-backdrop');
+      const open = !m.classList.contains('open');
+      m.classList.toggle('open', open);
+      b.classList.toggle('open', open);
+      if (open) updateUndoRedoButtons();
+    }
+    function closeMenu() {
+      document.getElementById('dropdown-menu').classList.remove('open');
+      document.getElementById('menu-backdrop').classList.remove('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openEditHubModal() { document.getElementById('edit-hub-modal').classList.add('open'); }
+
+    /* Rendering */
+    function renderAll() {
+      const ex = getActiveExam();
+      document.getElementById('quote-display').textContent = state.quote || "Your Maximum someone's minimum";
+      document.getElementById('active-exam-label').textContent = ex.name.toUpperCase();
+      document.getElementById('menu-exam-badge').textContent = ex.name.split(' ')[0];
+      document.getElementById('edit-banner').classList.toggle('active', editMode);
+
+      renderSubjectPills(ex);
+      renderProgress(ex);
+      renderTables();
+      checkTrial();
+    }
+
+    function renderSubjectPills(ex) {
+      const wrap = document.getElementById('subject-pills');
+      const totalCh = ex.subjects.reduce((s, sub) => s + sub.chapters.length, 0);
+      let html = `<button class="subj-pill ${selectedSubjectIdx === -1 ? 'active' : ''}" onclick="selectSubject(-1)">All Subjects (${totalCh})</button>`;
+      ex.subjects.forEach((sub, idx) => {
+        html += `<button class="subj-pill ${selectedSubjectIdx === idx ? 'active' : ''}" onclick="selectSubject(${idx})">• ${esc(sub.name)} (${sub.chapters.length})</button>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    function selectSubject(idx) {
+      selectedSubjectIdx = idx;
+      renderAll();
+    }
+
+    function renderProgress(ex) {
+      const starIdx = Math.min(state.starredCol, state.columns.length - 1);
+      const starName = state.columns[starIdx] || 'Completed';
+      let total = 0, done = 0;
+      ex.subjects.forEach((sub, sIdx) => {
+        sub.chapters.forEach((_, cIdx) => {
+          total++;
+          if (isChecked(ex.id, sIdx, cIdx, starIdx)) done++;
+        });
+      });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-label').textContent = `${done} / ${total} ${starName} (${pct}%)`;
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    function renderTables() {
+      const ex = getActiveExam();
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const status = document.getElementById('status-filter').value;
+      const starIdx = Math.min(state.starredCol, state.columns.length - 1);
+      const container = document.getElementById('tables-container');
+      let out = '';
+
+      ex.subjects.forEach((sub, sIdx) => {
+        if (selectedSubjectIdx !== -1 && selectedSubjectIdx !== sIdx) return;
+
+        const rows = [];
+        sub.chapters.forEach((ch, cIdx) => {
+          if (q && !ch.toLowerCase().includes(q)) return;
+          const done = isChecked(ex.id, sIdx, cIdx, starIdx);
+          if (status === 'done' && !done) return;
+          if (status === 'pending' && done) return;
+          rows.push({ ch, cIdx });
+        });
+
+        if (!rows.length && !editMode) return;
+
+        out += `<div class="card">`;
+        out += `<div class="subj-header"><span class="subj-badge">${esc(sub.name)}</span>`;
+        if (editMode) {
+          out += `<div class="mini-actions">
+            <button class="mini-btn" onclick="moveSubject(${sIdx},-1)">↑</button>
+            <button class="mini-btn" onclick="moveSubject(${sIdx},1)">↓</button>
+            <button class="mini-btn" onclick="openRenameModal('subject', ${sIdx})">✎</button>
+            <button class="mini-btn del" onclick="deleteSubject(${sIdx})">🗑</button>
+          </div>`;
+        }
+        out += `</div>`;
+
+        out += `<div class="table-scroll"><table class="tracker"><thead><tr><th class="col-sr">SR.</th><th class="col-ch">CHAPTER NAME</th>`;
+        state.columns.forEach((col, colIdx) => {
+          out += `<th class="${colIdx === starIdx ? 'starred-col' : ''}">${esc(col)}</th>`;
+        });
+        if (editMode) out += `<th>EDIT</th>`;
+        out += `</tr></thead><tbody>`;
+
+        rows.forEach((r, i) => {
+          out += `<tr><td class="col-sr">${i + 1}</td><td class="col-ch">${esc(r.ch)}</td>`;
+          state.columns.forEach((_, colIdx) => {
+            const chk = isChecked(ex.id, sIdx, r.cIdx, colIdx);
+            out += `<td class="${colIdx === starIdx ? 'starred-col' : ''}"><button class="chk-btn ${chk ? 'checked' : ''}" onclick="toggleCheck(${sIdx},${r.cIdx},${colIdx})">${chk ? '✓' : ''}</button></td>`;
+          });
+          if (editMode) {
+            out += `<td><div class="mini-actions">
+              <button class="mini-btn" onclick="moveChapter(${sIdx},${r.cIdx},-1)">↑</button>
+              <button class="mini-btn" onclick="moveChapter(${sIdx},${r.cIdx},1)">↓</button>
+              <button class="mini-btn" onclick="openRenameModal('chapter', ${sIdx}, ${r.cIdx})">✎</button>
+              <button class="mini-btn del" onclick="deleteChapter(${sIdx},${r.cIdx})">🗑</button>
+            </div></td>`;
+          }
+          out += `</tr>`;
+        });
+        out += `</tbody></table></div></div>`;
+      });
+
+      container.innerHTML = out || `<div class="card" style="text-align:center;color:var(--muted);">No chapters found.</div>`;
+    }
+
+    function toggleEditMode(val) {
+      editMode = val;
+      renderAll();
+    }
+
+    /* Columns Modal */
+    function openColModal() {
+      try {
+        renderColumnsList();
+        document.getElementById('col-modal').classList.add('open');
+      } catch (e) { toast('Could not open columns'); }
+    }
+    function renderColumnsList() {
+      const wrap = document.getElementById('columns-list');
+      if (!wrap) return;
+      wrap.innerHTML = state.columns.map((c, idx) => `
+        <div class="list-item">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="star-btn ${state.starredCol === idx ? 'active' : ''}" onclick="setStarCol(${idx})">${state.starredCol === idx ? '★' : '☆'}</button>
+            <strong style="font-size:14px;">${esc(c)}</strong>
+          </div>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="moveCol(${idx},-1)">↑</button>
+            <button class="mini-btn" onclick="moveCol(${idx},1)">↓</button>
+            <button class="mini-btn" onclick="openRenameModal('col', ${idx})">✎</button>
+            <button class="mini-btn del" onclick="deleteCol(${idx})">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function setStarCol(idx) {
+      pushHistory();
+      state.starredCol = idx;
+      saveState(false);
+      renderColumnsList();
+      renderAll();
+    }
+    function addColumn() {
+      const inp = document.getElementById('new-col-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      pushHistory();
+      state.columns.push(name);
+      inp.value = '';
+      saveState(false);
+      renderColumnsList();
+      renderAll();
+    }
+    function moveCol(idx, dir) {
+      const t = idx + dir;
+      if (t < 0 || t >= state.columns.length) return;
+      pushHistory();
+      [state.columns[idx], state.columns[t]] = [state.columns[t], state.columns[idx]];
+      if (state.starredCol === idx) state.starredCol = t;
+      else if (state.starredCol === t) state.starredCol = idx;
+      saveState(false);
+      renderColumnsList();
+      renderAll();
+    }
+    function deleteCol(idx) {
+      if (state.columns.length <= 1) return toast('Keep at least 1 column');
+      pushHistory();
+      state.columns.splice(idx, 1);
+      if (state.starredCol >= state.columns.length) state.starredCol = 0;
+      saveState(false);
+      renderColumnsList();
+      renderAll();
+    }
+
+    /* Exams Modal */
+    function openExamModal() {
+      renderExamList();
+      document.getElementById('exam-modal').classList.add('open');
+    }
+    function setExamTab(tab) {
+      examTab = tab;
+      ['all', 'en', 'hi'].forEach(t => document.getElementById('exam-tab-' + t).classList.toggle('active', t === tab));
+      renderExamList();
+    }
+    function setNewExamLang(lang) {
+      newExamLang = lang;
+      document.getElementById('new-exam-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('new-exam-lang-hi').classList.toggle('active', lang === 'hi');
+    }
+    function renderExamList() {
+      const wrap = document.getElementById('exam-list');
+      wrap.innerHTML = state.exams.map((ex, idx) => {
+        if (examTab !== 'all' && ex.lang !== examTab) return '';
+        const chCount = ex.subjects.reduce((s, sub) => s + sub.chapters.length, 0);
+        const active = ex.id === state.activeExamId;
+        return `
+          <div class="list-item ${active ? 'active-exam' : ''}" style="flex-direction:column;align-items:stretch;">
+            <div>
+              <div style="font-weight:700;font-size:15px;">${esc(ex.name)}</div>
+              <div style="font-size:12px;color:var(--muted);">${ex.lang === 'hi' ? 'हिन्दी' : 'English'} • ${ex.subjects.length} Subjects • ${chCount} Chapters</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+              <div class="mini-actions">
+                <button class="mini-btn" onclick="moveExam(${idx},-1)">↑</button>
+                <button class="mini-btn" onclick="moveExam(${idx},1)">↓</button>
+                <button class="mini-btn" onclick="openRenameModal('exam', ${idx})">✎</button>
+                <button class="mini-btn del" onclick="deleteExam(${idx})">🗑</button>
+              </div>
+              <button class="btn ${active ? 'btn-success' : 'btn-primary'}" style="padding:7px 14px;font-size:13px;" onclick="switchExam('${ex.id}')">${active ? 'Active' : 'Switch'}</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    function switchExam(id) {
+      pushHistory();
+      state.activeExamId = id;
+      selectedSubjectIdx = -1;
+      saveState(false);
+      closeModal('exam-modal');
+      renderAll();
+    }
+    function addNewExam() {
+      const inp = document.getElementById('new-exam-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      pushHistory();
+      const id = 'custom_' + Date.now();
+      state.exams.push({ id, name, lang: newExamLang, subjects: [{ name: 'General', chapters: ['Chapter 1'] }] });
+      state.activeExamId = id;
+      selectedSubjectIdx = -1;
+      inp.value = '';
+      saveState(false);
+      renderExamList();
+      renderAll();
+    }
+    function moveExam(idx, dir) {
+      const t = idx + dir;
+      if (t < 0 || t >= state.exams.length) return;
+      pushHistory();
+      [state.exams[idx], state.exams[t]] = [state.exams[t], state.exams[idx]];
+      saveState(false);
+      renderExamList();
+    }
+    function deleteExam(idx) {
+      if (state.exams.length <= 1) return toast('Keep at least 1 exam');
+      pushHistory();
+      const removed = state.exams.splice(idx, 1)[0];
+      if (state.activeExamId === removed.id) state.activeExamId = state.exams[0].id;
+      saveState(false);
+      renderExamList();
+      renderAll();
+    }
+
+    /* Subjects & Chapters */
+    function openAddSubjectModal() {
+      document.getElementById('new-subj-input').value = '';
+      document.getElementById('add-subj-modal').classList.add('open');
+    }
+    function addSubject() {
+      const val = document.getElementById('new-subj-input').value.trim();
+      if (!val) return;
+      pushHistory();
+      const ex = getActiveExam();
+      val.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
+        ex.subjects.push({ name, chapters: [] });
+      });
+      saveState(false);
+      closeModal('add-subj-modal');
+      renderAll();
+    }
+    function moveSubject(idx, dir) {
+      const ex = getActiveExam();
+      const t = idx + dir;
+      if (t < 0 || t >= ex.subjects.length) return;
+      pushHistory();
+      [ex.subjects[idx], ex.subjects[t]] = [ex.subjects[t], ex.subjects[idx]];
+      saveState(false);
+      renderAll();
+    }
+    function deleteSubject(idx) {
+      const ex = getActiveExam();
+      pushHistory();
+      ex.subjects.splice(idx, 1);
+      selectedSubjectIdx = -1;
+      saveState(false);
+      renderAll();
+    }
+
+    function openAddChapterModal() {
+      const ex = getActiveExam();
+      const sel = document.getElementById('add-ch-subj');
+      sel.innerHTML = ex.subjects.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+      document.getElementById('new-ch-input').value = '';
+      document.getElementById('add-ch-modal').classList.add('open');
+    }
+    function addChapters() {
+      const ex = getActiveExam();
+      const sIdx = parseInt(document.getElementById('add-ch-subj').value, 10);
+      const lines = document.getElementById('new-ch-input').value.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length || isNaN(sIdx)) return;
+      pushHistory();
+      ex.subjects[sIdx].chapters.push(...lines);
+      document.getElementById('new-ch-input').value = '';
+      saveState(false);
+      renderAll();
+      toast(`Added ${lines.length} chapter(s)`);
+    }
+    function moveChapter(sIdx, cIdx, dir) {
+      const ex = getActiveExam();
+      const list = ex.subjects[sIdx].chapters;
+      const t = cIdx + dir;
+      if (t < 0 || t >= list.length) return;
+      pushHistory();
+      [list[cIdx], list[t]] = [list[t], list[cIdx]];
+      saveState(false);
+      renderAll();
+    }
+    function deleteChapter(sIdx, cIdx) {
+      const ex = getActiveExam();
+      pushHistory();
+      ex.subjects[sIdx].chapters.splice(cIdx, 1);
+      saveState(false);
+      renderAll();
+    }
+
+    /* Rename & Quote */
+    function openRenameModal(type, i1, i2) {
+      const ex = getActiveExam();
+      renameCtx = { type, i1, i2 };
+      const inp = document.getElementById('rename-input');
+      if (type === 'col') inp.value = state.columns[i1];
+      if (type === 'exam') inp.value = state.exams[i1].name;
+      if (type === 'subject') inp.value = ex.subjects[i1].name;
+      if (type === 'chapter') inp.value = ex.subjects[i1].chapters[i2];
+      document.getElementById('rename-modal').classList.add('open');
+    }
+    function confirmRename() {
+      const val = document.getElementById('rename-input').value.trim();
+      if (!val || !renameCtx) return;
+      pushHistory();
+      const ex = getActiveExam();
+      if (renameCtx.type === 'col') state.columns[renameCtx.i1] = val;
+      if (renameCtx.type === 'exam') state.exams[renameCtx.i1].name = val;
+      if (renameCtx.type === 'subject') ex.subjects[renameCtx.i1].name = val;
+      if (renameCtx.type === 'chapter') ex.subjects[renameCtx.i1].chapters[renameCtx.i2] = val;
+      saveState(false);
+      closeModal('rename-modal');
+      renderColumnsList();
+      renderExamList();
+      renderAll();
+    }
+    function openQuoteModal() {
+      document.getElementById('quote-input').value = state.quote;
+      document.getElementById('quote-modal').classList.add('open');
+    }
+    function saveQuote() {
+      pushHistory();
+      state.quote = document.getElementById('quote-input').value.trim() || "Your Maximum someone's minimum";
+      saveState(false);
+      closeModal('quote-modal');
+      renderAll();
+    }
+
+    function resetDefaultData() {
+      pushHistory();
+      const keepUnlock = state.unlocked;
+      state = createDefaultState();
+      state.unlocked = keepUnlock;
+      selectedSubjectIdx = -1;
+      saveState(false);
+      renderAll();
+      toast('Default data restored');
+    }
+
+    /* Printed Sheet PNG Canvas (1000px wide, 8% / 38% / 54%, 24x24 boxes) */
+    function getDynamicColWidths(cols, totalPct) {
+      const weights = cols.map(c => Math.max(c.length, 6) + 2);
+      const sum = weights.reduce((a, b) => a + b, 0);
+      return weights.map(w => (w / sum) * totalPct);
+    }
+
+    function wrapText(ctx, text, maxW) {
+      const words = text.split(' ');
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function buildSheetCanvas() {
+      const ex = getActiveExam();
+      const cols = state.columns;
+      const W = 1000;
+      const PAD = 32;
+      const TW = W - PAD * 2;
+      const srW = TW * 0.08;
+      const chW = TW * 0.38;
+      const trackPcts = getDynamicColWidths(cols, 54);
+      const trackWs = trackPcts.map(p => TW * (p / 100));
+
+      const tmp = document.createElement('canvas').getContext('2d');
+      tmp.font = '600 15px Inter, sans-serif';
+      const BASE_ROW_H = 42, LINE_H = 20;
+
+      let totalH = 110;
+      const totalCh = ex.subjects.reduce((s, sub) => s + sub.chapters.length, 0);
+      const layout = ex.subjects.map(sub => {
+        totalH += 38 + 32; // subject bar + header row
+        const chRows = sub.chapters.map(ch => {
+          const lines = wrapText(tmp, ch, chW - 18);
+          const h = Math.max(BASE_ROW_H, lines.length * LINE_H + 16);
+          totalH += h;
+          return { lines, h };
+        });
+        totalH += 14;
+        return { name: sub.name, chRows };
+      });
+      totalH += 24;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, totalH);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 22px Inter, sans-serif';
+      ctx.fillText(`${ex.name.toUpperCase()} — SYLLABUS TRACKER`, PAD, 46);
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 15px Inter, sans-serif';
+      ctx.fillText(`Completed: ______ / ${totalCh}`, PAD, 72);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(PAD, 86);
+      ctx.lineTo(W - PAD, 86);
+      ctx.stroke();
+
+      let y = 104;
+      layout.forEach(sub => {
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(PAD, y, TW, 34);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(PAD, y, TW, 34);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 14px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(sub.name.toUpperCase(), PAD + 12, y + 22);
+        y += 34;
+
+        // Column headers
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(PAD, y, TW, 32);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(PAD, y, TW, 32);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('S.NO.', PAD + srW / 2, y + 21, srW - 6);
+        ctx.textAlign = 'left';
+        ctx.fillText('CHAPTER NAME', PAD + srW + 10, y + 21, chW - 14);
+        let cx = PAD + srW + chW;
+        cols.forEach((c, i) => {
+          ctx.textAlign = 'center';
+          ctx.fillText(c.toUpperCase(), cx + trackWs[i] / 2, y + 21, trackWs[i] - 8);
+          cx += trackWs[i];
+        });
+        y += 32;
+
+        // Rows
+        sub.chRows.forEach((r, idx) => {
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(PAD, y, srW, r.h);
+          ctx.strokeRect(PAD + srW, y, chW, r.h);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '600 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(idx + 1), PAD + srW / 2, y + r.h / 2 + 5);
+
+          ctx.font = '600 15px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          const textStartY = y + (r.h - (r.lines.length - 1) * LINE_H) / 2 + 5;
+          r.lines.forEach((ln, li) => ctx.fillText(ln, PAD + srW + 10, textStartY + li * LINE_H));
+
+          let tx = PAD + srW + chW;
+          trackWs.forEach(tw => {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(tx, y, tw, r.h);
+            const box = 24;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(tx + (tw - box) / 2, y + (r.h - box) / 2, box, box);
+            tx += tw;
+          });
+          y += r.h;
+        });
+        y += 14;
+      });
+      return canvas;
+    }
+
+    function openShareModal() {
+      const canvas = buildSheetCanvas();
+      document.getElementById('sheet-preview').innerHTML = `<img src="${canvas.toDataURL('image/png')}" alt="Tracker Sheet" />`;
+      document.getElementById('share-modal').classList.add('open');
+    }
+
+    function getSheetFilename() {
+      return getActiveExam().name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-syllabus-tracker.png';
+    }
+
+    function downloadSheetPNG() {
+      const canvas = buildSheetCanvas();
+      const filename = getSheetFilename();
+      if (canvas.toBlob) {
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast('PNG downloaded — check Downloads / Gallery');
+        }, 'image/png');
+      } else {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = filename;
+        a.click();
+        toast('PNG downloaded — check Downloads / Gallery');
+      }
+    }
+
+    async function shareSheetPNG() {
+      const canvas = buildSheetCanvas();
+      const filename = getSheetFilename();
+      try {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      downloadSheetPNG();
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
